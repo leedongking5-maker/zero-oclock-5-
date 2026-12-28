@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>제로어클락 5호점 | 야간 점장 타이쿤</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", sans-serif;
+      background: #0d1b3e;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: #132554;
+      border-radius: 24px;
+      padding: 22px 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .badge {
+      background: rgba(255,255,255,0.12);
+      color: #ffd8a8;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .clock {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffd8a8;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stat-label { font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+    .stat-val { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .goal-bar-wrap {
+      background: rgba(255,255,255,0.1);
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .goal-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #ffd8a8, #ff922b);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-main { background: #ffd8a8; color: #0d1b3e; }
+    .btn-care { background: #38bdf8; color: #0d1b3e; }
+    .btn-start { width: 100%; background: #f8fafc; color: #0d1b3e; padding: 15px; font-size: 15px; }
+    .upgrades { display: flex; flex-direction: column; gap: 8px; }
+    .upg-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+    .upg-info { text-align: left; }
+    .upg-name { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
+    .upg-desc { font-size: 11px; color: #cbd5e1; }
+    .upg-btn {
+      background: #f8fafc;
+      color: #0d1b3e;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 72px;
+    }
+    .upg-btn:disabled {
+      background: rgba(255,255,255,0.15);
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+    .log {
+      font-size: 12px;
+      color: #ffd8a8;
+      text-align: center;
+      min-height: 18px;
+      margin: 12px 0 6px;
+    }
+    .overlay-box {
+      text-align: center;
+      padding: 18px 8px;
+    }
+    .overlay-box h1 { font-size: 22px; margin: 10px 0; line-height: 1.35; }
+    .overlay-box p { font-size: 14px; color: #cbd5e1; line-height: 1.6; margin-bottom: 20px; }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .nav a { font-size: 12px; color: #94a3b8; text-decoration: none; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="start-screen" class="overlay-box">
+      <div class="badge">ZERO O'CLOCK 5호점 · MINI TYCOON</div>
+      <h1>야간 점장 살아남기</h1>
+      <p>00:00부터 06:00까지(약 36초) 동안<br/>시설을 업그레이드하고 만족도를 관리해<br/><strong>집중 코인 500</strong>을 달성하세요!</p>
+      <button class="btn btn-start" onclick="startGame()">영업 시작하기</button>
+    </div>
+
+    <div id="play-screen" class="hidden">
+      <div class="header">
+        <span class="badge">목표: 500 코인</span>
+        <span class="clock" id="clock">00:00</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">집중 코인</div>
+          <div class="stat-val" id="coins">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">자동 수익/초</div>
+          <div class="stat-val" id="cps">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">만족도</div>
+          <div class="stat-val" id="mood">100%</div>
+        </div>
+      </div>
+
+      <div class="goal-bar-wrap"><div class="goal-bar" id="goal-bar"></div></div>
+
+      <div class="action-row">
+        <button class="btn btn-main" onclick="serveGuest()">손님 응대 (+<span id="tap-val">5</span>)</button>
+        <button class="btn btn-care" onclick="careRoom()">환기·케어 (+20%)</button>
+      </div>
+
+      <div class="upgrades" id="upgrades"></div>
+      <div class="log" id="log">영업 시작! 코인을 모아 시설을 강화하세요.</div>
+    </div>
+
+    <div id="end-screen" class="hidden overlay-box">
+      <div class="badge" id="end-badge">RESULT</div>
+      <h1 id="end-title"></h1>
+      <p id="end-desc"></p>
+      <button class="btn btn-start" onclick="startGame()">다시 도전하기</button>
+      <p style="font-size:12px; color:#94a3b8; margin-top:14px; margin-bottom:0;">
+        📍 경기 하남시 미사강변중앙로 217 · 제로어클락 5호점
+      </p>
+    </div>
+
+    <div class="nav">
+      <a href="index.html">명당 테스트</a>
+      <a href="timer.html">집중 타이머</a>
+      <a href="story.html">자정의 아지트</a>
+    </div>
+  </div>
+
+  <script>
+    const GOAL = 500;
+    let coins = 0;
+    let mood = 100;
+    let minute = 0; // 0 ~ 360 (00:00 ~ 06:00)
+    let tapPower = 5;
+    let timer = null;
+
+    const initialUpgrades = [
+      { id: "lake", name: "호수뷰 모션데스크", desc: "자동 수익 +4/초", cost: 25, cps: 4, moodBoost: 0, lv: 0 },
+      { id: "dual", name: "딥블루 듀얼모니터", desc: "자동 수익 +9/초", cost: 60, cps: 9, moodBoost: 0, lv: 0 },
+      { id: "chill", name: "라운지 안마의자", desc: "만족도 하락 완화 + 수익 +5/초", cost: 45, cps: 5, moodBoost: 1, lv: 0 },
+      { id: "fire", name: "불멍 테이블 존", desc: "자동 수익 +16/초", cost: 110, cps: 16, moodBoost: 0, lv: 0 }
+    ];
+    let upgrades = [];
+
+    function getCPS() {
+      const base = upgrades.reduce((sum, u) => sum + u.cps * u.lv, 0);
+      return Math.round(base * (0.4 + 0.6 * (mood / 100)));
+    }
+
+    function getMoodDecay() {
+      const chillLv = upgrades.find(u => u.id === "chill").lv;
+      return Math.max(1.5, 4.5 - chillLv * 0.8);
+    }
+
+    function formatClock(m) {
+      const h = String(Math.floor(m / 60)).padStart(2, "0");
+      const mm = String(m % 60).padStart(2, "0");
+      return `${h}:${mm}`;
+    }
+
+    function startGame() {
+      coins = 0;
+      mood = 100;
+      minute = 0;
+      upgrades = initialUpgrades.map(u => ({ ...u }));
+
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("end-screen").classList.add("hidden");
+      document.getElementById("play-screen").classList.remove("hidden");
+      document.getElementById("log").textContent = "영업 시작! 시설을 강화해 500 코인을 모으세요.";
+
+      render();
+      if (timer) clearInterval(timer);
+      timer = setInterval(tick, 1000);
+    }
+
+    function tick() {
+      minute += 10;
+      mood = Math.max(10, mood - getMoodDecay());
+      coins += getCPS();
+
+      if (minute >= 360) {
+        endGame();
+        return;
+      }
+      render();
+    }
+
+    function serveGuest() {
+      const gain = Math.round(tapPower * (0.5 + 0.5 * (mood / 100)));
+      coins += gain;
+      render();
+    }
+
+    function careRoom() {
+      mood = Math.min(100, mood + 20);
+      document.getElementById("log").textContent = "환기 완료! 손님 만족도가 올라갔어요.";
+      render();
+    }
+
+    function buyUpgrade(id) {
+      const u = upgrades.find(item => item.id === id);
+      if (!u || coins < u.cost) return;
+      coins -= u.cost;
+      u.lv++;
+      u.cost = Math.round(u.cost * 1.45);
+      document.getElementById("log").textContent = `${u.name} Lv.${u.lv} 업그레이드!`;
+      render();
+    }
+
+    function render() {
+      document.getElementById("clock").textContent = formatClock(minute);
+      document.getElementById("coins").textContent = Math.floor(coins);
+      document.getElementById("cps").textContent = getCPS();
+      document.getElementById("mood").textContent = `${Math.round(mood)}%`;
+      document.getElementById("tap-val").textContent = Math.round(tapPower * (0.5 + 0.5 * (mood / 100)));
+      document.getElementById("goal-bar").style.width = `${Math.min(100, (coins / GOAL) * 100)}%`;
+
+      const wrap = document.getElementById("upgrades");
+      wrap.innerHTML = "";
+      upgrades.forEach(u => {
+        const div = document.createElement("div");
+        div.className = "upg-item";
+        div.innerHTML = `
+          <div class="upg-info">
+            <div class="upg-name">${u.name} <span style="color:#ffd8a8">Lv.${u.lv}</span></div>
+            <div class="upg-desc">${u.desc}</div>
+          </div>
+          <button class="upg-btn" ${coins < u.cost ? "disabled" : ""} onclick="buyUpgrade('${u.id}')">
+            ${u.cost} 코인
+          </button>
+        `;
+        wrap.appendChild(div);
+      });
+    }
+
+    function endGame() {
+      clearInterval(timer);
+      timer = null;
+      document.getElementById("play-screen").classList.add("hidden");
+      document.getElementById("end-screen").classList.remove("hidden");
+
+      const win = coins >= GOAL;
+      document.getElementById("end-badge").textContent = win ? "CLEAR!" : "GAME OVER";
+      document.getElementById("end-title").textContent = win
+        ? "미사 명당 명예 점장 임명!"
+        : "새벽 졸음 엔딩...";
+      document.getElementById("end-desc").textContent = win
+        ? `최종 ${Math.floor(coins)} 코인으로 영업 성공! 제로어클락 5호점을 완벽하게 운영하셨습니다.`
+        : `최종 ${Math.floor(coins)} 코인 달성. 목표(500)에 조금 못 미쳤어요. 안마의자와 시설 업그레이드 타이밍을 노려보세요!`;
+    }
+  </script>
+</body>
+</html>
