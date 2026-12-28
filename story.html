@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>자정의 아지트 | 제로어클락 5호점</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", sans-serif;
+      background: #0d1b3e;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: #132554;
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.12);
+      color: #ffd8a8;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 21px; line-height: 1.4; margin-bottom: 12px; }
+    .scene-box {
+      background: rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 18px 16px;
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: #e2e8f0;
+      margin-bottom: 18px;
+      min-height: 130px;
+    }
+    .btn {
+      width: 100%;
+      background: #f8fafc;
+      color: #0d1b3e;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+    .btn.primary { text-align: center; }
+    .btn.ghost {
+      background: rgba(255,255,255,0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.15);
+      font-weight: 500;
+      text-align: center;
+    }
+    .meta {
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .nav a {
+      font-size: 12px;
+      color: #cbd5e1;
+      text-decoration: none;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="intro">
+      <div class="badge">ZERO O'CLOCK 5호점 · STORY</div>
+      <h1>자정(0시)의 아지트</h1>
+      <div class="scene-box">
+        시계는 23시 58분을 가리킨다. 집에서는 도저히 책장이 넘어가지 않던 밤, 당신은 미사강변중앙로 217의 문을 연다. 통창 너머 호수빛과 둥근 조명 아래에서 당신의 밤은 어떤 엔딩을 맞을까?
+      </div>
+      <button class="btn primary" onclick="goScene('seat')">문 열고 들어가기</button>
+    </div>
+
+    <div id="game" class="hidden">
+      <div class="badge" id="tag">SCENE</div>
+      <h1 id="title"></h1>
+      <div class="scene-box" id="body"></div>
+      <div id="choices"></div>
+    </div>
+
+    <div id="ending" class="hidden">
+      <div class="badge">ENDING</div>
+      <h1 id="end-title"></h1>
+      <div class="scene-box" id="end-body"></div>
+      <button class="btn primary" onclick="copyLink()">스토리 링크 복사하기</button>
+      <button class="btn ghost" onclick="restart()">처음부터 다시 하기</button>
+      <div class="meta">📍 경기 하남시 미사강변중앙로 217 · 제로어클락 5호점</div>
+    </div>
+
+    <div class="nav">
+      <a href="index.html">명당 테스트</a>
+      <a href="timer.html">집중 타이머</a>
+    </div>
+  </div>
+
+  <script>
+    const scenes = {
+      seat: {
+        tag: "00:00 · 자리 선택",
+        title: "어디에 짐을 풀까?",
+        body: "실내는 의외로 고요하다. 한쪽엔 호수뷰가 내려다보이는 모션데스크, 반대쪽엔 딥블루 벽면의 듀얼모니터, 안쪽엔 은은한 불멍 테이블이 보인다.",
+        choices: [
+          { text: "통창 앞 모션데스크에 서서 시작한다", next: "pace", point: "lake" },
+          { text: "듀얼모니터 앞에 앉아 창을 두 개 띄운다", next: "pace", point: "dual" },
+          { text: "불멍 테이블 옆에서 숨부터 고른다", next: "pace", point: "fire" }
+        ]
+      },
+      pace: {
+        tag: "00:35 · 리듬 맞추기",
+        title: "첫 세트를 어떻게 끊을까?",
+        body: "머릿속이 아직 정리가 안 됐다. 시계를 보니 다음 정각까지 시간이 꽤 남아 있다.",
+        choices: [
+          { text: "25분만 짧게 끊고 몸을 일으킨다", next: "last", point: "chill" },
+          { text: "50분 동안 말 걸지 말고 밀어붙인다", next: "last", point: "dual" },
+          { text: "안마의자에서 10분만 풀고 본게임에 든다", next: "last", point: "chill" }
+        ]
+      },
+      last: {
+        tag: "01:40 · 막판 스퍼트",
+        title: "졸음이 슬슬 올라온다.",
+        body: "오늘 목표의 80%는 끝났다. 마지막 한 조각을 넘기기 전에 딱 하나만 고를 수 있다.",
+        choices: [
+          { text: "벽면 불멍을 1분만 보고 문장 하나를 다듬는다", end: "fire" },
+          { text: "호수 야경을 한 번 스캔하고 책상을 올린다", end: "lake" },
+          { text: "라운지 소파에서 물 한 잔 마시고 마무리한다", end: "chill" }
+        ]
+      }
+    };
+
+    const endings = {
+      lake: {
+        title: "엔딩 · 호수뷰 모션 마스터",
+        body: "앉았다 섰다를 반복하며 새벽 공기를 통째로 삼킨 밤. 시야가 트이자 막혔던 첫 문장이 풀렸다. 내일도 이 창가 자리가 먼저 생각날 것이다."
+      },
+      dual: {
+        title: "엔딩 · 듀얼모니터 러너",
+        body: "잡음 없이 화면 두 개를 끝까지 밀어붙인 기록. 0시의 고요함이 가장 잘 어울리는 타입이다. 체크리스트가 지워질 때마다 쾌감이 남는다."
+      },
+      fire: {
+        title: "엔딩 · 새벽 2시 불멍 사색가",
+        body: "속도보다 결을 택한 밤. 불멍 앞에서 생각을 한 번 접었다 펴자, 억지로 외우던 것들이 제자리를 찾았다."
+      },
+      chill: {
+        title: "엔딩 · 체력 관리의 신",
+        body: "버티는 게 아니라 오래 가는 법을 아는 사람. 무리하지 않고 리듬을 지켜낸 덕분에 다음 날 아침까지 컨디션이 무너지지 않는다."
+      }
+    };
+
+    let tally = { lake: 0, dual: 0, fire: 0, chill: 0 };
+
+    function goScene(key) {
+      document.getElementById("intro").classList.add("hidden");
+      document.getElementById("game").classList.remove("hidden");
+      const s = scenes[key];
+      document.getElementById("tag").textContent = s.tag;
+      document.getElementById("title").textContent = s.title;
+      document.getElementById("body").textContent = s.body;
+
+      const wrap = document.getElementById("choices");
+      wrap.innerHTML = "";
+      s.choices.forEach(c => {
+        const btn = document.createElement("button");
+        btn.className = "btn";
+        btn.textContent = c.text;
+        btn.onclick = () => {
+          if (c.point) tally[c.point]++;
+          if (c.end) showEnding(c.end);
+          else goScene(c.next);
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function showEnding(fallbackKey) {
+      document.getElementById("game").classList.add("hidden");
+      document.getElementById("ending").classList.remove("hidden");
+      const top = Object.keys(tally).reduce((a, b) => tally[a] > tally[b] ? a : b, fallbackKey);
+      const e = endings[tally[top] > 0 ? top : fallbackKey];
+      document.getElementById("end-title").textContent = e.title;
+      document.getElementById("end-body").textContent = e.body;
+    }
+
+    function copyLink() {
+      const url = window.location.href;
+      navigator.clipboard?.writeText(url).then(() => alert("링크를 복사했어요!")).catch(() => alert(url));
+    }
+
+    function restart() {
+      tally = { lake: 0, dual: 0, fire: 0, chill: 0 };
+      document.getElementById("ending").classList.add("hidden");
+      document.getElementById("intro").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
