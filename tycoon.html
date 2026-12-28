@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나만의 스터디카페 키우기 | 제로어클락 에디션</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", sans-serif;
+      background: #0a142e;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px 12px 30px;
+    }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: #132554;
+      border-radius: 22px;
+      padding: 18px 16px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .cafe-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #f8fafc;
+      cursor: pointer;
+    }
+    .rank-badge {
+      background: rgba(255, 216, 168, 0.16);
+      color: #ffd8a8;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .money-box {
+      background: linear-gradient(135deg, #1d3575, #0f1d42);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+    }
+    .money-main {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffd8a8;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.5px;
+    }
+    .money-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 4px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+    .fever-on { color: #ff922b; font-weight: 800; }
+    .meter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .meter-card {
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .bar {
+      height: 7px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; width: 100%; transition: width 0.25s ease; }
+    .fill-clean { background: #38bdf8; }
+    .fill-rank { background: #ffd8a8; }
+    .actions {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 7px;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-gold { background: #ffd8a8; color: #0d1b3e; }
+    .btn-blue { background: #38bdf8; color: #0d1b3e; }
+    .btn-orange { background: #ff922b; color: #0d1b3e; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .tab {
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active { background: #f8fafc; color: #0d1b3e; }
+    .list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+    .item-info { text-align: left; }
+    .item-name { font-size: 13.5px; font-weight: 700; color: #f8fafc; }
+    .item-desc { font-size: 11px; color: #cbd5e1; margin-top: 2px; line-height: 1.35; }
+    .buy-btn {
+      background: #ffd8a8;
+      color: #0d1b3e;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      min-width: 78px;
+    }
+    .buy-btn:disabled {
+      background: rgba(255,255,255,0.14);
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+    .log {
+      font-size: 11.5px;
+      color: #ffd8a8;
+      text-align: center;
+      background: rgba(0,0,0,0.2);
+      border-radius: 10px;
+      padding: 7px 10px;
+      min-height: 30px;
+    }
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 11.5px;
+    }
+    .footer-nav a { color: #94a3b8; text-decoration: none; }
+    .reset-link { color: #f87171; background: none; border: none; font-size: 11.5px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div class="cafe-title" id="cafe-name" onclick="renameCafe()" title="눌러서 상호 변경">✏️ 제로어클락 5호점</div>
+      <div class="rank-badge" id="rank-badge">Lv.1 동네 아지트</div>
+    </div>
+
+    <div class="money-box">
+      <div class="money-main" id="money">0원</div>
+      <div class="money-sub">
+        <span>자동 <strong id="ips">0</strong>원/초</span>
+        <span>누적 <strong id="total">0</strong>원</span>
+        <span id="fever-tag" class="fever-on" style="display:none;">🔥 2배 중!</span>
+      </div>
+    </div>
+
+    <div class="meter-row">
+      <div class="meter-card">
+        <div class="meter-head"><span>매장 청결도</span><span id="clean-txt">100%</span></div>
+        <div class="bar"><div class="bar-fill fill-clean" id="clean-bar"></div></div>
+      </div>
+      <div class="meter-card">
+        <div class="meter-head"><span>다음 등급</span><span id="rank-txt">0%</span></div>
+        <div class="bar"><div class="bar-fill fill-rank" id="rank-bar"></div></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-gold" onclick="tapServe()">손님 받기<br/><span style="font-size:11px;">+<span id="tap-val">500</span>원</span></button>
+      <button class="btn btn-blue" onclick="cleanRoom()">청소하기<br/><span style="font-size:11px;">+25%</span></button>
+      <button class="btn btn-orange" id="promo-btn" onclick="startPromo()">오픈 홍보<br/><span style="font-size:11px;" id="promo-cd">2배 15초</span></button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('seats', this)">좌석/시설</button>
+      <button class="tab" onclick="switchTab('staff', this)">알바 고용</button>
+      <button class="tab" onclick="switchTab('info', this)">운영 현황</button>
+    </div>
+
+    <div class="list" id="panel"></div>
+    <div class="log" id="log">사장님, 첫 손님을 받고 호수뷰 좌석부터 열어보세요!</div>
+
+    <div class="footer-nav">
+      <a href="index.html">명당 테스트</a>
+      <a href="timer.html">집중 타이머</a>
+      <button class="reset-link" onclick="resetSave()">초기화</button>
+    </div>
+  </div>
+
+  <script>
+    const SAVE_KEY = "zero_oclock_tycoon_v1";
+
+    const RANKS = [
+      { name: "Lv.1 동네 아지트", need: 0, mult: 1.0 },
+      { name: "Lv.2 미사 소문난 곳", need: 50000, mult: 1.2 },
+      { name: "Lv.3 하남 핫플레이스", need: 250000, mult: 1.5 },
+      { name: "Lv.4 수도권 1등 명당", need: 1200000, mult: 2.0 },
+      { name: "Lv.5 제로어클락 프랜차이즈", need: 5000000, mult: 3.0 }
+    ];
+
+    const DEFAULT_STATE = () => ({
+      name: "제로어클락 5호점",
+      money: 0,
+      total: 0,
+      clean: 100,
+      tapBase: 500,
+      lastTime: Date.now(),
+      promoEnd: 0,
+      promoCooldown: 0,
+      seats: [
+        { id: "desk", name: "기본 집중석", desc: "수익 +400원/초", baseCost: 1500, inc: 400, lv: 1 },
+        { id: "lake", name: "통창 호수뷰 모션데스크", desc: "수익 +1,200원/초", baseCost: 6000, inc: 1200, lv: 0 },
+        { id: "dual", name: "딥블루 듀얼모니터석", desc: "수익 +3,500원/초", baseCost: 22000, inc: 3500, lv: 0 },
+        { id: "chair", name: "라운지 안마의자", desc: "수익 +9,000원/초", baseCost: 75000, inc: 9000, lv: 0 },
+        { id: "fire", name: "불멍 테이블 & LP존", desc: "수익 +24,000원/초", baseCost: 240000, inc: 24000, lv: 0 },
+        { id: "room", name: "프라이빗 스터디룸", desc: "수익 +65,000원/초", baseCost: 800000, inc: 65000, lv: 0 }
+      ],
+      staff: [
+        { id: "part", name: "카운터 알바", desc: "직접 클릭 수익 +500원", baseCost: 4000, lv: 0 },
+        { id: "bot", name: "청소 로봇", desc: "초당 청결도 자동 회복", baseCost: 15000, lv: 0 },
+        { id: "mgr", name: "야간 점장", desc: "모든 자동 수익 +25%/Lv", baseCost: 80000, lv: 0 }
+      ]
+    });
+
+    let state = loadState();
+    let currentTab = "seats";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return DEFAULT_STATE();
+        const saved = JSON.parse(raw);
+        return { ...DEFAULT_STATE(), ...saved };
+      } catch {
+        return DEFAULT_STATE();
+      }
+    }
+
+    function saveState() {
+      state.lastTime = Date.now();
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    }
+
+    function fmt(n) {
+      return Math.floor(n).toLocaleString("ko-KR");
+    }
+
+    function getCost(base, lv) {
+      return Math.round(base * Math.pow(1.42, lv));
+    }
+
+    function getRankIndex() {
+      let idx = 0;
+      for (let i = 0; i < RANKS.length; i++) {
+        if (state.total >= RANKS[i].need) idx = i;
+      }
+      return idx;
+    }
+
+    function getTapValue() {
+      const partLv = state.staff.find(s => s.id === "part").lv;
+      const fever = Date.now() < state.promoEnd ? 2 : 1;
+      const rankMult = RANKS[getRankIndex()].mult;
+      return Math.round((state.tapBase + partLv * 500) * rankMult * fever);
+    }
+
+    function getIPS() {
+      const seatBase = state.seats.reduce((sum, s) => sum + s.inc * s.lv, 0);
+      const mgrLv = state.staff.find(s => s.id === "mgr").lv;
+      const mgrMult = 1 + mgrLv * 0.25;
+      const cleanMult = state.clean >= 50 ? 1 : 0.6;
+      const rankMult = RANKS[getRankIndex()].mult;
+      const fever = Date.now() < state.promoEnd ? 2 : 1;
+      return Math.round(seatBase * mgrMult * cleanMult * rankMult * fever);
+    }
+
+    function logMsg(msg) {
+      document.getElementById("log").textContent = msg;
+    }
+
+    function tapServe() {
+      const val = getTapValue();
+      state.money += val;
+      state.total += val;
+      state.clean = Math.max(10, state.clean - 0.6);
+      render();
+    }
+
+    function cleanRoom() {
+      state.clean = Math.min(100, state.clean + 25);
+      logMsg("매장 청소 완료! 손님들이 쾌적해합니다.");
+      render();
+    }
+
+    function startPromo() {
+      const now = Date.now();
+      if (now < state.promoCooldown) return;
+      state.promoEnd = now + 15000;
+      state.promoCooldown = now + 45000;
+      logMsg("🔥 인스타 오픈 홍보 시작! 15초간 모든 수익 2배!");
+      render();
+    }
+
+    function buySeat(id) {
+      const s = state.seats.find(x => x.id === id);
+      const cost = getCost(s.baseCost, s.lv);
+      if (state.money < cost) return;
+      state.money -= cost;
+      s.lv++;
+      logMsg(`${s.name} Lv.${s.lv} 업그레이드 완료!`);
+      render();
+      saveState();
+    }
+
+    function buyStaff(id) {
+      const s = state.staff.find(x => x.id === id);
+      const cost = getCost(s.baseCost, s.lv);
+      if (state.money < cost) return;
+      state.money -= cost;
+      s.lv++;
+      logMsg(`${s.name} Lv.${s.lv} 고용 완료!`);
+      render();
+      saveState();
+    }
+
+    function renameCafe() {
+      const next = prompt("새로운 스터디카페 이름을 입력하세요:", state.name);
+      if (next && next.trim()) {
+        state.name = next.trim().slice(0, 18);
+        saveState();
+        render();
+      }
+    }
+
+    function switchTab(tab, el) {
+      currentTab = tab;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+      renderPanel();
+    }
+
+    function resetSave() {
+      if (!confirm("정말 처음부터 다시 시작할까요?")) return;
+      localStorage.removeItem(SAVE_KEY);
+      state = DEFAULT_STATE();
+      logMsg("초기화되었습니다. 새로운 영업을 시작하세요!");
+      render();
+    }
+
+    function renderPanel() {
+      const panel = document.getElementById("panel");
+      panel.innerHTML = "";
+
+      if (currentTab === "seats") {
+        state.seats.forEach(s => {
+          const cost = getCost(s.baseCost, s.lv);
+          const div = document.createElement("div");
+          div.className = "item";
+          div.innerHTML = `
+            <div class="item-info">
+              <div class="item-name">${s.name} <span style="color:#ffd8a8;">Lv.${s.lv}</span></div>
+              <div class="item-desc">${s.desc} · 현재 +${fmt(s.inc * s.lv)}원/초</div>
+            </div>
+            <button class="buy-btn" ${state.money < cost ? "disabled" : ""} onclick="buySeat('${s.id}')">${fmt(cost)}원</button>
+          `;
+          panel.appendChild(div);
+        });
+      } else if (currentTab === "staff") {
+        state.staff.forEach(s => {
+          const cost = getCost(s.baseCost, s.lv);
+          const div = document.createElement("div");
+          div.className = "item";
+          div.innerHTML = `
+            <div class="item-info">
+              <div class="item-name">${s.name} <span style="color:#38bdf8;">Lv.${s.lv}</span></div>
+              <div class="item-desc">${s.desc}</div>
+            </div>
+            <button class="buy-btn" ${state.money < cost ? "disabled" : ""} onclick="buyStaff('${s.id}')">${fmt(cost)}원</button>
+          `;
+          panel.appendChild(div);
+        });
+      } else {
+        const rIdx = getRankIndex();
+        const botLv = state.staff.find(s => s.id === "bot").lv;
+        const mgrLv = state.staff.find(s => s.id === "mgr").lv;
+        panel.innerHTML = `
+          <div class="item">
+            <div class="item-info">
+              <div class="item-name">현재 매장 등급</div>
+              <div class="item-desc">${RANKS[rIdx].name} (전체 수익 ${RANKS[rIdx].mult}배)</div>
+            </div>
+          </div>
+          <div class="item">
+            <div class="item-info">
+              <div class="item-name">자동화 현황</div>
+              <div class="item-desc">청소 로봇 회복: +${(botLv * 1.2).toFixed(1)}%/초 · 점장 보너스: +${mgrLv * 25}%</div>
+            </div>
+          </div>
+          <div class="item">
+            <div class="item-info">
+              <div class="item-name">운영 팁</div>
+              <div class="item-desc">청결도가 50% 밑으로 떨어지면 수익이 40% 줄어듭니다. 청소 로봇을 고용해 두면 자리를 비워도 걱정 없습니다!</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function render() {
+      const rIdx = getRankIndex();
+      const nextRank = RANKS[rIdx + 1];
+      let rankPct = 100;
+      if (nextRank) {
+        const prevNeed = RANKS[rIdx].need;
+        rankPct = Math.min(100, Math.max(0, ((state.total - prevNeed) / (nextRank.need - prevNeed)) * 100));
+      }
+
+      document.getElementById("cafe-name").textContent = `✏️ ${state.name}`;
+      document.getElementById("rank-badge").textContent = RANKS[rIdx].name;
+      document.getElementById("money").textContent = `${fmt(state.money)}원`;
+      document.getElementById("ips").textContent = fmt(getIPS());
+      document.getElementById("total").textContent = fmt(state.total);
+      document.getElementById("tap-val").textContent = fmt(getTapValue());
+
+      document.getElementById("clean-txt").textContent = `${Math.round(state.clean)}%`;
+      document.getElementById("clean-bar").style.width = `${state.clean}%`;
+      document.getElementById("rank-txt").textContent = `${Math.round(rankPct)}%`;
+      document.getElementById("rank-bar").style.width = `${rankPct}%`;
+
+      const now = Date.now();
+      const fever = now < state.promoEnd;
+      document.getElementById("fever-tag").style.display = fever ? "inline" : "none";
+
+      const promoBtn = document.getElementById("promo-btn");
+      const promoCd = document.getElementById("promo-cd");
+      if (fever) {
+        promoBtn.disabled = true;
+        promoCd.textContent = `${Math.ceil((state.promoEnd - now) / 1000)}초 남음`;
+      } else if (now < state.promoCooldown) {
+        promoBtn.disabled = true;
+        promoCd.textContent = `대기 ${Math.ceil((state.promoCooldown - now) / 1000)}초`;
+      } else {
+        promoBtn.disabled = false;
+        promoCd.textContent = "2배 15초";
+      }
+
+      renderPanel();
+    }
+
+    // 오프라인 수익 정산
+    (function checkOffline() {
+      const elapsedSec = Math.min(3600 * 6, Math.floor((Date.now() - state.lastTime) / 1000));
+      if (elapsedSec > 10) {
+        const earn = Math.round(getIPS() * elapsedSec * 0.5);
+        if (earn > 0) {
+          state.money += earn;
+          state.total += earn;
+          logMsg(`자리를 비운 동안 ${fmt(earn)}원을 벌었습니다!`);
+        }
+      }
+    })();
+
+    // 메인 루프 (1초마다 수익 & 청결도 업데이트)
+    setInterval(() => {
+      const ips = getIPS();
+      state.money += ips;
+      state.total += ips;
+
+      const botLv = state.staff.find(s => s.id === "bot").lv;
+      const decay = 1.4 - botLv * 1.2;
+      state.clean = Math.max(10, Math.min(100, state.clean - decay));
+
+      render();
+    }, 1000);
+
+    // 3초마다 자동 저장
+    setInterval(saveState, 3000);
+
+    render();
+  </script>
+</body>
+</html>
