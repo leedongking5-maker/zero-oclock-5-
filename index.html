@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>제로어클락 5호점 | 나만의 명당 찾기</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", sans-serif;
+      background: #0d1b3e;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: #132554;
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      text-align: center;
+    }
+    .orb {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff7e6 0%, #ffd8a8 60%, rgba(255,216,168,0) 100%);
+      margin: 0 auto 18px;
+      box-shadow: 0 0 35px rgba(255, 224, 178, 0.5);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.12);
+      color: #ffd8a8;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 22px; line-height: 1.4; margin-bottom: 10px; }
+    p.sub { font-size: 14px; color: #cbd5e1; line-height: 1.55; margin-bottom: 24px; }
+    .btn {
+      width: 100%;
+      background: #f8fafc;
+      color: #0d1b3e;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn.option {
+      background: rgba(255,255,255,0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.15);
+      font-weight: 500;
+      text-align: left;
+    }
+    .btn.option:hover { background: rgba(255,255,255,0.16); }
+    .progress {
+      height: 6px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: #ffd8a8;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .result-img {
+      width: 100%;
+      height: 220px;
+      border-radius: 16px;
+      object-fit: cover;
+      margin: 14px 0 18px;
+      background: #1e3a8a;
+      display: block;
+    }
+    .result-box {
+      background: rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #e2e8f0;
+      margin-bottom: 18px;
+    }
+    .location {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 14px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="start-screen">
+      <div class="orb"></div>
+      <div class="badge">ZERO O'CLOCK 5호점 · 미사</div>
+      <h1>나에게 딱 맞는<br/>제로어클락 명당 찾기</h1>
+      <p class="sub">호수뷰가 펼쳐지는 미사강변중앙로 217.<br/>4가지 질문으로 내 공부 스타일과<br/>찰떡인 자리를 찾아보세요!</p>
+      <button class="btn" onclick="startQuiz()">테스트 시작하기</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+      <div class="badge" id="q-step">Q1 / 4</div>
+      <h1 id="q-title" style="font-size:19px; margin-bottom:20px;"></h1>
+      <div id="q-options"></div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+      <div class="badge">당신의 추천 명당</div>
+      <h1 id="res-title"></h1>
+      <img id="res-img" class="result-img" src="lake.jpg" alt="추천 명당 사진" />
+      <div class="result-box" id="res-desc"></div>
+      <div class="location">📍 경기 하남시 미사강변중앙로 217 · 제로어클락 5호점</div>
+      <button class="btn" onclick="copyShare()">결과 링크 복사해서 공유하기</button>
+      <button class="btn option" style="text-align:center;" onclick="restart()">다시 테스트하기</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        title: "공부하러 왔을 때, 가장 먼저 확인하는 건?",
+        options: [
+          { text: "창밖이 탁 트여 답답하지 않은 호수뷰", type: "lake" },
+          { text: "노트북과 함께 쓸 큼직한 듀얼 모니터", type: "dual" },
+          { text: "은은한 조명과 벽면 불멍 감성", type: "fire" }
+        ]
+      },
+      {
+        title: "갑자기 집중이 뚝 끊겼을 때 나는?",
+        options: [
+          { text: "호수랑 하늘 보면서 5분 멍 때리기", type: "lake" },
+          { text: "안마의자·소파에서 몸부터 싹 풀기", type: "chill" },
+          { text: "불멍 보면서 머리 식히고 다시 앉기", type: "fire" }
+        ]
+      },
+      {
+        title: "오늘 내가 주로 할 작업은?",
+        options: [
+          { text: "서서/앉아 번갈아 하는 집중·독서", type: "lake" },
+          { text: "코딩·문서작업·인강 등 빡센 몰입", type: "dual" },
+          { text: "아이디어 정리·가벼운 대화·필기", type: "fire" }
+        ]
+      },
+      {
+        title: "내게 완벽한 스터디카페의 한 마디는?",
+        options: [
+          { text: "전망대 온 것처럼 기분 좋아지는 곳", type: "lake" },
+          { text: "장비빨로 생산성 올려주는 곳", type: "dual" },
+          { text: "시간 가는 줄 모르고 쉬다 공부하는 곳", type: "chill" }
+        ]
+      }
+    ];
+
+    const results = {
+      lake: {
+        img: "lake.jpg",
+        title: "통창 호수뷰 모션데스크석",
+        desc: "미사호수공원이 내려다보이는 통창 앞 모션데스크 라인! 시야가 트여야 집중이 잘 되는 타입에게 딱입니다."
+      },
+      dual: {
+        img: "dual.jpg",
+        title: "딥블루 듀얼모니터 몰입석",
+        desc: "짙은 파란 포인트 월과 원형 조명 아래 듀얼모니터가 세팅된 자리. 작업 속도를 끌어올리고 싶을 때 추천합니다."
+      },
+      chill: {
+        img: "chill.jpg",
+        title: "라운지 힐링 존 (안마의자·소파)",
+        desc: "체력 관리가 곧 실력인 타입! 안마의자와 라운지 좌석에서 리프레시하며 오래 버티기 좋습니다."
+      },
+      fire: {
+        img: "fire.jpg",
+        title: "불멍 테이블 존",
+        desc: "따뜻한 조명과 벽면 불멍 연출이 어우러진 테이블 공간. 긴장 풀고 생각 정리하기 좋은 자리입니다."
+      }
+    };
+
+    let current = 0;
+    let score = { lake: 0, dual: 0, chill: 0, fire: 0 };
+
+    function startQuiz() {
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[current];
+      document.getElementById("q-step").textContent = `Q${current + 1} / ${questions.length}`;
+      document.getElementById("q-title").textContent = q.title;
+      document.getElementById("progress-bar").style.width = `${((current + 1) / questions.length) * 100}%`;
+
+      const container = document.getElementById("q-options");
+      container.innerHTML = "";
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "btn option";
+        btn.textContent = opt.text;
+        btn.onclick = () => selectOption(opt.type);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectOption(type) {
+      score[type]++;
+      current++;
+      if (current < questions.length) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+
+      const top = Object.keys(score).reduce((a, b) => score[a] >= score[b] ? a : b);
+      const r = results[top];
+      document.getElementById("res-title").textContent = r.title;
+      document.getElementById("res-img").src = r.img;
+      document.getElementById("res-desc").textContent = r.desc;
+    }
+
+    function copyShare() {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        alert("링크가 복사되었어요!");
+      }).catch(() => {
+        alert("주소창의 링크를 복사해 공유해 주세요!");
+      });
+    }
+
+    function restart() {
+      current = 0;
+      score = { lake: 0, dual: 0, chill: 0, fire: 0 };
+      document.getElementById("result-screen").classList.add("hidden");
+      document.getElementById("start-screen").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
