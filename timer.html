@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zero O'Clock Focus | 집중 타이머</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", sans-serif;
+      background: #0d1b3e;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: #132554;
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.12);
+      color: #ffd8a8;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .modes {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .mode-btn {
+      flex: 1;
+      background: rgba(255,255,255,0.08);
+      color: #cbd5e1;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: #ffd8a8;
+      color: #0d1b3e;
+      font-weight: 700;
+      border-color: #ffd8a8;
+    }
+    /* 원형 조명 타이머 */
+    .orb {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff7e6 0%, #ffe8c8 55%, rgba(255,216,168,0.15) 100%);
+      margin: 0 auto 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #0d1b3e;
+      box-shadow: 0 0 45px rgba(255, 224, 178, 0.45);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .orb.running {
+      box-shadow: 0 0 65px rgba(255, 224, 178, 0.7);
+      transform: scale(1.02);
+    }
+    .time {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      font-variant-numeric: tabular-nums;
+    }
+    .status {
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0.75;
+      margin-top: 4px;
+    }
+    .tip {
+      font-size: 14px;
+      color: #e2e8f0;
+      background: rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 13px 14px;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .btn {
+      flex: 1;
+      background: #f8fafc;
+      color: #0d1b3e;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: rgba(255,255,255,0.1);
+      color: #f8fafc;
+      flex: 0.6;
+    }
+    .stats {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+    }
+    .stats strong { color: #ffd8a8; }
+    .link-btn {
+      display: block;
+      font-size: 12px;
+      color: #94a3b8;
+      text-decoration: none;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="badge">ZERO O'CLOCK 5호점 · FOCUS</div>
+
+    <div class="modes">
+      <button class="mode-btn active" onclick="setMode(25, 'focus', this)">25분 집중</button>
+      <button class="mode-btn" onclick="setMode(50, 'focus', this)">50분 몰입</button>
+      <button class="mode-btn" onclick="setMode(5, 'rest', this)">5분 휴식</button>
+    </div>
+
+    <div class="orb" id="orb">
+      <div class="time" id="display">25:00</div>
+      <div class="status" id="status">준비됨</div>
+    </div>
+
+    <div class="tip" id="tip">시작 버튼을 누르면 집중 타이머가 켜집니다.</div>
+
+    <div class="controls">
+      <button class="btn" id="toggle-btn" onclick="toggleTimer()">시작</button>
+      <button class="btn secondary" onclick="resetTimer()">초기화</button>
+    </div>
+
+    <div class="stats">
+      오늘 누적 집중: <strong id="total-min">0</strong>분
+    </div>
+
+    <a class="link-btn" href="index.html">← 나만의 제로어클락 명당 찾기 테스트로 이동</a>
+  </div>
+
+  <script>
+    let duration = 25 * 60;
+    let remaining = duration;
+    let mode = "focus";
+    let timerId = null;
+
+    const focusTips = [
+      "모션데스크 높이를 살짝 올려 서서 집중해 볼까요?",
+      "지금 이 시간은 미사호수뷰와 함께하는 온전한 몰입 시간.",
+      "핸드폰은 뒤집어 두고, 0시의 고요함에만 집중해 보세요."
+    ];
+    const restTips = [
+      "잠시 안마의자에 기대어 어깨 긴장을 싹 풀어보세요.",
+      "통창 너머 호수랑 하늘 보면서 5분간 눈 휴식!",
+      "벽면 불멍 보며 머리 식히고 다음 세트 준비해요."
+    ];
+
+    const todayKey = "zero_focus_" + new Date().toISOString().slice(0, 10);
+    let totalSeconds = parseInt(localStorage.getItem(todayKey) || "0", 10);
+    document.getElementById("total-min").textContent = Math.floor(totalSeconds / 60);
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function pickTip(type) {
+      const arr = type === "focus" ? focusTips : restTips;
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function setMode(minutes, newMode, el) {
+      stopTimer();
+      mode = newMode;
+      duration = minutes * 60;
+      remaining = duration;
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+      document.getElementById("display").textContent = formatTime(remaining);
+      document.getElementById("status").textContent = "준비됨";
+      document.getElementById("tip").textContent = pickTip(mode);
+    }
+
+    function toggleTimer() {
+      if (timerId) {
+        stopTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function startTimer() {
+      document.getElementById("toggle-btn").textContent = "일시정지";
+      document.getElementById("status").textContent = mode === "focus" ? "집중 중" : "휴식 중";
+      document.getElementById("orb").classList.add("running");
+      document.getElementById("tip").textContent = pickTip(mode);
+
+      timerId = setInterval(() => {
+        remaining--;
+        if (mode === "focus") {
+          totalSeconds++;
+          localStorage.setItem(todayKey, totalSeconds);
+          document.getElementById("total-min").textContent = Math.floor(totalSeconds / 60);
+        }
+        document.getElementById("display").textContent = formatTime(Math.max(remaining, 0));
+
+        if (remaining <= 0) {
+          stopTimer();
+          document.getElementById("status").textContent = "완료!";
+          document.getElementById("tip").textContent = mode === "focus"
+            ? "고생했어요! 이제 5분 휴식으로 리프레시하세요."
+            : "휴식 끝! 다시 집중 모드로 들어가 볼까요?";
+          alert(mode === "focus" ? "집중 시간이 끝났어요! 잠깐 쉬어오세요." : "휴식 시간이 끝났어요! 다시 시작해볼까요?");
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      document.getElementById("toggle-btn").textContent = "시작";
+      document.getElementById("orb").classList.remove("running");
+      if (remaining > 0 && remaining < duration) {
+        document.getElementById("status").textContent = "일시정지";
+      }
+    }
+
+    function resetTimer() {
+      stopTimer();
+      remaining = duration;
+      document.getElementById("display").textContent = formatTime(remaining);
+      document.getElementById("status").textContent = "준비됨";
+    }
+  </script>
+</body>
+</html>
